@@ -1,0 +1,105 @@
+
+Setting environment for using XAMPP for Windows.
+Asus FX505G@RIZKIJUNA c:\xampp
+# mysql -v root -p
+Enter password:
+ERROR 1045 (28000): Access denied for user 'Asus FX505G'@'localhost' (using password: NO)
+
+Asus FX505G@RIZKIJUNA c:\xampp
+# mysql -u root -p
+Enter password:
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 9
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> CREATE DATABASE task_manager;
+Query OK, 1 row affected (0.001 sec)
+
+MariaDB [(none)]> USE task_manager;
+Database changed
+MariaDB [task_manager]> CREATE TABLE user (
+    -> id_user INT AUTO_INCREMENT PRIMARY KEY,
+    -> nama VARCHAR(100),
+    -> email VARCHAR(100),
+    -> password VARCHAR(100)
+    -> );
+Query OK, 0 rows affected (0.010 sec)
+
+MariaDB [task_manager]> CREATE TABLE task (
+    -> id_task INT AUTO_INCREMENT PRIMARY KEY,
+    -> judul VARCHAR(100),
+    -> deskripsi TEXT,
+    -> status VARCHAR(50),
+    -> id_user INT,
+    -> FOREIGN KEY (id_user) REFERENCES user(id_user)
+    -> );
+Query OK, 0 rows affected (0.011 sec)
+
+MariaDB [task_manager]> INSERT INTO user (nama, email, password) VALUES ('Yoga', 'yoga@gmail.com', '123456');
+Query OK, 1 row affected (0.008 sec)
+
+MariaDB [task_manager]>
+MariaDB [task_manager]>
+MariaDB [task_manager]> INSERT INTO task (judul, deskripsi, status, id_user) VALUES ('UAS Basis Data', 'Mengerjakan laporan', 'Proses', 1);
+Query OK, 1 row affected (0.002 sec)
+
+MariaDB [task_manager]>
+MariaDB [task_manager]>
+MariaDB [task_manager]> UPDATE task SET status='Selesai' WHERE id_task=1;
+Query OK, 1 row affected (0.005 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [task_manager]> DELETE FROM task WHERE id_task=1;
+Query OK, 1 row affected (0.004 sec)
+
+MariaDB [task_manager]> SELECT * FROM task;
+Empty set (0.003 sec)
+
+MariaDB [task_manager]>
+MariaDB [task_manager]>
+MariaDB [task_manager]> SELECT user.nama, task.judul
+    -> FROM user
+    -> JOIN task ON user.id_user = task.id_user;
+Empty set (0.004 sec)
+
+MariaDB [task_manager]>
+MariaDB [task_manager]>
+MariaDB [task_manager]> SELECT status, COUNT(*)
+    -> FROM task
+    -> GROUP BY status
+    -> HAVING COUNT(*) > 0;
+Empty set (0.003 sec)
+
+MariaDB [task_manager]> CREATE TABLE tasks (
+    ->   id INT AUTO_INCREMENT PRIMARY KEY,
+    ->   judul VARCHAR(100),
+    ->   deskripsi TEXT,
+    ->   status ENUM('Proses','Selesai'),
+    ->   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    -> );
+ERROR 2006 (HY000): MySQL server has gone away
+No connection. Trying to reconnect...
+Connection id:    16
+Current database: task_manager
+
+Query OK, 0 rows affected (0.011 sec)
+
+MariaDB [task_manager]> DESCRIBE tasks;
++------------+--------------------------+------+-----+---------------------+----------------+
+| Field      | Type                     | Null | Key | Default             | Extra          |
++------------+--------------------------+------+-----+---------------------+----------------+
+| id         | int(11)                  | NO   | PRI | NULL                | auto_increment |
+| judul      | varchar(100)             | YES  |     | NULL                |                |
+| deskripsi  | text                     | YES  |     | NULL                |                |
+| status     | enum('Proses','Selesai') | YES  |     | NULL                |                |
+| created_at | timestamp                | NO   |     | current_timestamp() |                |
++------------+--------------------------+------+-----+---------------------+----------------+
+5 rows in set (0.005 sec)
+
+MariaDB [task_manager]> var_dump($koneksi);
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'var_dump($koneksi)' at line 1
+MariaDB [task_manager]>

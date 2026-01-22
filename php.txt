@@ -1,0 +1,153 @@
+<?php
+$koneksi = mysqli_connect("localhost", "root", "", "task_manager");
+
+if (!$koneksi) {
+    die("Koneksi gagal: " . mysqli_connect_error());
+}
+?php
+require_once 'koneksi.php';
+$result = mysqli_query($koneksi, "SELECT * FROM tasks ORDER BY id DESC");
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Manager</title>
+</head>
+<body>
+
+<h2>Daftar Tugas</h2>
+<a href="tambah.php">+ Tambah Tugas</a>
+<br><br>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>No</th>
+        <th>Judul</th>
+        <th>Deskripsi</th>
+        <th>Status</th>
+        <th>Dibuat</th>
+        <th>Aksi</th>
+    </tr>
+
+    <?php $no = 1; while ($row = mysqli_fetch_assoc($result)) : ?>
+    <tr>
+        <td><?= $no++ ?></td>
+        <td><?= $row['judul'] ?></td>
+        <td><?= $row['deskripsi'] ?></td>
+        <td><?= $row['status'] ?></td>
+        <td><?= $row['created_at'] ?></td>
+        <td>
+            <a href="edit.php?id=<?= $row['id'] ?>">Edit</a> |
+            <a href="hapus.php?id=<?= $row['id'] ?>"
+               onclick="return confirm('Yakin hapus tugas ini?')">
+               Hapus
+            </a>
+        </td>
+    </tr>
+    <?php endwhile; ?>
+</table>
+<?php
+require_once 'koneksi.php';
+
+if (isset($_POST['simpan'])) {
+    $judul = $_POST['judul'];
+    $deskripsi = $_POST['deskripsi'];
+    $status = $_POST['status'];
+
+    $query = "INSERT INTO tasks (judul, deskripsi, status)
+              VALUES ('$judul', '$deskripsi', '$status')";
+
+    mysqli_query($koneksi, $query);
+
+    header("Location: index.php");
+    exit;
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tambah Tugas</title>
+</head>
+<body>
+
+<h2>Tambah Tugas</h2>
+
+<form method="post">
+    <label>Judul</label><br>
+    <input type="text" name="judul" required><br><br>
+
+    <label>Deskripsi</label><br>
+    <textarea name="deskripsi" required></textarea><br><br>
+
+    <label>Status</label><br>
+    <select name="status">
+        <option value="Proses">Proses</option>
+        <option value="Selesai">Selesai</option>
+    </select><br><br>
+
+    <button type="submit" name="simpan">Simpan</button>
+</form>
+<?php
+require_once 'koneksi.php';
+
+$id = $_GET['id'];
+
+$result = mysqli_query($koneksi, "SELECT * FROM tasks WHERE id=$id");
+$data = mysqli_fetch_assoc($result);
+
+if (isset($_POST['update'])) {
+    $judul = $_POST['judul'];
+    $deskripsi = $_POST['deskripsi'];
+    $status = $_POST['status'];
+
+    mysqli_query($koneksi, "
+        UPDATE tasks 
+        SET judul='$judul', deskripsi='$deskripsi', status='$status'
+        WHERE id=$id
+    ");
+
+    header("Location: index.php");
+    exit;
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Tugas</title>
+</head>
+<body>
+
+<h2>Edit Tugas</h2>
+
+<form method="post">
+    <label>Judul</label><br>
+    <input type="text" name="judul" value="<?= $data['judul'] ?>" required><br><br>
+
+    <label>Deskripsi</label><br>
+    <textarea name="deskripsi" required><?= $data['deskripsi'] ?></textarea><br><br>
+
+    <label>Status</label><br>
+    <select name="status">
+        <option value="Proses" <?= $data['status']=='Proses'?'selected':'' ?>>Proses</option>
+        <option value="Selesai" <?= $data['status']=='Selesai'?'selected':'' ?>>Selesai</option>
+    </select><br><br>
+
+    <button type="submit" name="update">Update</button>
+    <a href="index.php">Batal</a>
+</form>
+
+</body>
+</html>
+
+</body>
+</html>
+<?php
+$koneksi = mysqli_connect("localhost", "root", "", "task_manager");
+
+if (!$koneksi) {
+    die("Koneksi gagal: " . mysqli_connect_error());
+}
+
